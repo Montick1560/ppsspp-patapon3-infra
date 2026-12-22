@@ -154,3 +154,18 @@ cmake-build-*/
 /.vscode/
 
 __pycache__
+
+# Montick local builds and signing material
+/Lab/
+/android/infraLibs/
+/releases/
+/memstick/
+.wrangler/
+*.pfx
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+.env*
+__pycache__/

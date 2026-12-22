@@ -1,0 +1,37 @@
+# 2026-12-20 - Montick Infra r5
+
+Montick released the restart fix through the Windows and Android update channel. The revision advances from 4 to 5 even for installations of the interim hotfix. Windows users should keep the emulator and updater together. Android uses the same application ID and signing certificate.
+
+# 2026-12-20 - Windows and Android r4 restart fix
+
+Montick updated Montick/bridge.cpp, Montick/infra.inl and Montick/stage.py. End the previous session on game shutdown, discard queued callbacks and allocate the callback arena for the next boot.
+
+# 2026-12-20 - Montick Infra r4
+
+Modified by Montick relative to PPSSPP v2.0. Changes include HLE routing, Windows loading, Android JNI and packaging, lobby identity and privacy, localizations, build compatibility, and update checks.
+
+- CMakeLists.txt
+- Core/Config.cpp
+- Core/Config.h
+- Core/HLE/HLE.cpp
+- Core/HW/Camera.cpp
+- Core/Util/PathUtil.cpp
+- UI/Settings/NetworkingPage.cpp
+- Windows/main.cpp
+- Windows/ppsspp.rc
+- android/AndroidManifest.xml
+- android/build.gradle.kts
+- android/jni/app-android.cpp
+- android/res/values/strings.xml
+- android/src/org/ppsspp/ppsspp/PpssppActivity.java
+- assets/lang/es_ES.ini
+- assets/lang/es_LA.ini
+- gradle.properties
+- README.md
+- .gitignore
+
+Added Montick/, plus MontickUpdate.java and TlsBridge.java under android/src/org/ppsspp/ppsspp/. Omitted upstream signing containers. Client sources under Montick/client are a GPLv2 runtime subset with deployment references removed from comments. The Android build script takes local toolchain paths.
+
+Revision 3 adds UCES01422 to the existing INFN00001 dispatch filter on Windows and Android.
+
+Revision 4 displays download progress and verification status on Windows and Android. Users can cancel before installation. Android offers a retry on failed downloads.

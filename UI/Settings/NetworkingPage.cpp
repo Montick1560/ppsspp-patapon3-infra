@@ -240,6 +240,7 @@ void BuildNetworkingSettings(SettingsPage *page) {
 		return usernameChoice;
 	});
 
+	page->Setting(&g_Config.bMontickIncognito).EnabledFunc([] { return !PSP_IsInited(); });
 	page->Setting(&g_Config.bInfrastructureAutoDNS);
 	page->Custom("DNS server", [host](UI::ViewGroup *parent) -> UI::View * {
 		return parent->Add(new PopupTextInputChoice(host->PageRequesterToken(), &g_Config.sInfrastructureDNSServer, T(I18NCat::NETWORKING, "DNS server"), "", 32, host->PageScreenManager()));

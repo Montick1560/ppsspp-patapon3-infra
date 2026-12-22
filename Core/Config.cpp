@@ -369,7 +369,13 @@ static constexpr ConfigSetting generalSettings[] = {
 	ConfigSetting("CurrentDirectory", SETTING(g_Config, currentDirectory), "", CfgFlag::DEFAULT),
 	ConfigSetting("ShowDebuggerOnLoad", SETTING(g_Config, bShowDebuggerOnLoad), false, CfgFlag::DEFAULT),
 	ConfigSetting("ShowImDebugger", SETTING(g_Config, bShowImDebugger), false, CfgFlag::DONT_SAVE),
-	ConfigSetting("CheckForNewVersion", SETTING(g_Config, bCheckForNewVersion), true, CfgFlag::DEFAULT)
+	ConfigSetting(
+#if defined(_WIN64) || defined(MONTICK_ANDROID)
+		"MontickCheckForUpdates",
+#else
+		"CheckForNewVersion",
+#endif
+		SETTING(g_Config, bCheckForNewVersion), true, CfgFlag::DEFAULT)
 		.Label(I18NCat::SYSTEM, "VersionCheck", "Check for new versions of PPSSPP").OnChanged(&OnCheckForNewVersionChanged),
 #if PPSSPP_PLATFORM(WINDOWS) && PPSSPP_ARCH(X86)
 	ConfigSetting("Wow64WarningDismissed", SETTING(g_Config, bWow64WarningDismissed), false, CfgFlag::DEFAULT),
@@ -1494,6 +1500,8 @@ static constexpr ConfigSetting networkSettings[] = {
 	ConfigSetting("UPnPUseOriginalPort", SETTING(g_Config, bUPnPUseOriginalPort), false, CfgFlag::PER_GAME)
 		.Label(I18NCat::NETWORKING, "UPnP use original port", "UPnP use original port (Enabled = PSP compatibility)"),
 	ConfigSetting("InfrastructureUsername", SETTING(g_Config, sInfrastructureUsername), &DefaultInfrastructureUsername, CfgFlag::PER_GAME),
+	ConfigSetting("MontickIncognito", SETTING(g_Config, bMontickIncognito), false, CfgFlag::PER_GAME)
+		.Label(I18NCat::NETWORKING, "Montick: Hide hero in VS"),
 	ConfigSetting("InfrastructureAutoDNS", SETTING(g_Config, bInfrastructureAutoDNS), true, CfgFlag::PER_GAME)
 		.Label(I18NCat::NETWORKING, "Autoconfigure"),
 	ConfigSetting("AllowSavestateWhileConnected", SETTING(g_Config, bAllowSavestateWhileConnected), false, CfgFlag::DONT_SAVE),
@@ -2010,7 +2018,13 @@ void Config::Load(const char *iniFileName, const char *controllerIniFilename) {
 		}
 	}
 
+#if defined(_WIN64) || defined(MONTICK_ANDROID)
+	// The platform-specific Montick updater owns this channel. Ignore stock notices.
+	sUpgradeMessage.clear();
+	sUpgradeVersion.clear();
+#else
 	CheckForUpdate();
+#endif
 
 	INFO_LOG(Log::Config, "Loading controller config: %s", controllerIniFilename_.c_str());
 	bSaveSettings = true;

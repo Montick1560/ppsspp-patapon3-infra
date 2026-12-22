@@ -506,8 +506,17 @@ DisableHLEFlags HLEGetUnavailableDisableFlags() {
 	return g_unavailableDisableFlags;
 }
 
+#if defined(_WIN64) || defined(MONTICK_ANDROID)
+#include "../../Montick/infra.inl"
+#endif
 void HLEInit() {
 	RegisterAllModules();
+#if defined(_WIN64) || defined(MONTICK_ANDROID)
+	if (Montick::Enabled() && !Montick::retired) {
+		Register_sceNpMatching2();
+		Montick::RegisterCallbacks();
+	}
+#endif
 	// Latched lazily rather than here: the compat flags this depends on aren't loaded yet.
 	g_disableHLELatched = false;
 	g_stackSize = 0;
@@ -597,6 +606,9 @@ void HLEShutdown() {
 	pendingVblankWaitThread = 0;
 	pendingVblankWaits = 0;
 	moduleDB.clear();
+#if defined(_WIN64) || defined(MONTICK_ANDROID)
+	Montick::Shutdown();
+#endif
 	for (auto &call : enqueuedMipsCalls) {
 		delete call.action;
 	}
@@ -613,6 +625,9 @@ int GetNumRegisteredHLEModules() {
 
 void RegisterHLEModule(std::string_view name, int numFunctions, const HLEFunction *funcTable) {
 	HLEModule module = {name, numFunctions, funcTable};
+#if defined(_WIN64) || defined(MONTICK_ANDROID)
+	Montick::Install(module);
+#endif
 	moduleDB.push_back(module);
 }
 

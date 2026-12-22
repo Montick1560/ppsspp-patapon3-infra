@@ -88,10 +88,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class PpssppActivity extends AppCompatActivity implements SensorEventListener {
+	public static boolean tlsBridge(String host, int port, int fd, int timeoutMs) {
+		return TlsBridge.open(host, port, fd, timeoutMs);
+	}
+
 	private static final String TAG = "PpssppActivity";
 
 	// Allows us to skip a lot of initialization on secondary calls to onCreate.
 	private static boolean initialized = false;
+	private boolean checkMontickOnFocus;
 
 	// The activity that owns the native side (the render thread, the audio). Usually the only one alive, but
 	// not always: after a finish() and a quick relaunch, Android creates and resumes the new activity before
@@ -531,6 +536,7 @@ public class PpssppActivity extends AppCompatActivity implements SensorEventList
 		}, "SdCardPaths").start();
 
 		// Both need the config.
+		checkMontickOnFocus = (shortcut == null || shortcut.isEmpty()) && "1".equals(NativeApp.queryConfig("montickUpdates"));
 		ContentUri.flushShortcutUris(this);
 		ContentUri.manageUriGrants(this);
 
@@ -806,6 +812,25 @@ public class PpssppActivity extends AppCompatActivity implements SensorEventList
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		try {
+			android.content.SharedPreferences prefs = getSharedPreferences("infra", MODE_PRIVATE);
+			String mac = prefs.getString("mac", null);
+			if (mac == null) {
+				byte[] bytes = new byte[5];
+				new java.security.SecureRandom().nextBytes(bytes);
+				mac = String.format(java.util.Locale.ROOT, "02:%02X:%02X:%02X:%02X:%02X",
+						bytes[0], bytes[1], bytes[2], bytes[3], bytes[4]);
+				prefs.edit().putString("mac", mac).apply();
+			}
+			android.system.Os.setenv("MONTICK_MAC", mac, true);
+			android.system.Os.setenv("PSPRECOMP_INFRA_SERVER", "wss://online.montick.app/infra", true);
+			android.system.Os.setenv("PSPRECOMP_ONLINE_IDENT_FILE", new java.io.File(getFilesDir(), "montick.id").getAbsolutePath(), true);
+			android.system.Os.setenv("PSPRECOMP_P3_EIGHT", "0", true);
+			android.system.Os.setenv("PSPRECOMP_INFRA_DIRECT", "0", true);
+			android.system.Os.setenv("MONTICK_INFRA", "1", true);
+		} catch (android.system.ErrnoException e) {
+			android.util.Log.e("Infra", "Cannot initialize private network settings", e);
+		}
 
 		if (BuildConfig.DEBUG) {
 			// Logs unclosed streams/cursors, unregistered receivers and leaked activities (tag StrictMode).
@@ -1002,6 +1027,10 @@ public class PpssppActivity extends AppCompatActivity implements SensorEventList
 		}
 		if (hasFocus) {
 			rehideAttempts = 0;
+		}
+		if (hasFocus && checkMontickOnFocus) {
+			checkMontickOnFocus = false;
+			MontickUpdate.check(this);
 		}
 		updateSustainedPerformanceMode();
 		updateSystemUiVisibility();

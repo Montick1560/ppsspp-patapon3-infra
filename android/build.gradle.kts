@@ -89,9 +89,6 @@ android {
 	flavorDimensions.add("variant")
 	namespace = "org.ppsspp.ppsspp"
 	signingConfigs {
-		getByName("debug") {
-			storeFile = file("debug.keystore")
-		}
 		create("optimized") {
 			storeFile = file("debug.keystore")
 		}
@@ -106,7 +103,6 @@ android {
 	}
 
 	compileSdk = 37
-	ndkVersion = "29.0.14206865"
 
 	compileOptions {
 		sourceCompatibility = JavaVersion.VERSION_17
@@ -118,19 +114,23 @@ android {
 	}
 
 	defaultConfig {
-		applicationId = "org.ppsspp.ppsspp"
+		applicationId = "app.montick.ppsspp20"
 		// Access the git version info via the extension
 		if (gitVersionName != "unknown") {
 			println("INFO: Overriding Android Version Name, Code: $gitVersionName $gitVersionCode")
-			versionName = gitVersionName
-			versionCode = gitVersionCode
+			val revision = file("../Montick/update/revision.txt").readText().trim().toInt()
+			versionName = "2.0 Montick r$revision"
+			versionCode = 200000000 + revision
+			buildConfigField("int", "MONTICK_REVISION", revision.toString())
+			val modulus = file("../Montick/update/modulus.txt").readText().trim()
+			buildConfigField("String", "MONTICK_MODULUS", "\"$modulus\"")
 		} else {
 			println("(not using these:) Android Version Name, Code: $gitVersionName $gitVersionCode")
 		}
 		file("versionname.txt").writeText(gitVersionName)
 		file("versioncode.txt").writeText(gitVersionCode.toString())
 
-		minSdk = 21
+		minSdk = 24
 		targetSdk = 37
 		if (project.hasProperty("ANDROID_VERSION_CODE") && project.hasProperty("ANDROID_VERSION_NAME")) {
 			versionCode = (project.property("ANDROID_VERSION_CODE") as String).toInt()
@@ -159,17 +159,13 @@ android {
 			}
 		}
 	}
-	externalNativeBuild {
-		cmake {
-			path = file("../CMakeLists.txt")
-		}
-	}
 	packaging {
 		jniLibs.useLegacyPackaging = true
 	}
 	sourceSets {
 		getByName("main") {
 			manifest.srcFile("AndroidManifest.xml")
+			jniLibs.directories.add("infraLibs")
 			res.directories.add("res")
 			java.directories.add("src")
 			aidl.directories.add("src")
@@ -193,41 +189,18 @@ android {
 	productFlavors {
 		create("normal") {
 			isDefault = true
-			applicationId = "org.ppsspp.ppsspp"
+			applicationId = "app.montick.ppsspp20"
 			dimension = "variant"
-			externalNativeBuild {
-				cmake {
-					arguments.addAll(listOf(
-						"-DANDROID=true",
-						"-DANDROID_PLATFORM=android-21",
-						"-DANDROID_TOOLCHAIN=clang",
-						"-DANDROID_CPP_FEATURES=",
-						"-DANDROID_STL=c++_shared"
-					))
-				}
-			}
 			ndk {
-				abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86_64"))
+				abiFilters.addAll(listOf("arm64-v8a"))
 				// debugSymbolLevel = "FULL"  // These don't actually help much in the Google Play crash report. We do still have symbols locally.
 			}
 		}
 		create("gold") {
 			applicationId = "org.ppsspp.ppssppgold"
 			dimension = "variant"
-			externalNativeBuild {
-				cmake {
-					arguments.addAll(listOf(
-						"-DANDROID=true",
-						"-DANDROID_PLATFORM=android-21",
-						"-DANDROID_TOOLCHAIN=clang",
-						"-DANDROID_CPP_FEATURES=",
-						"-DANDROID_STL=c++_shared",
-						"-DGOLD=TRUE"
-					))
-				}
-			}
 			ndk {
-				abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86_64"))
+				abiFilters.addAll(listOf("arm64-v8a"))
 				// debugSymbolLevel = "FULL"
 			}
 		}
@@ -235,18 +208,6 @@ android {
 			applicationId = "org.ppsspp.ppsspplegacy"
 			dimension = "variant"
 			targetSdk = 29  // To avoid scoped storage, which is the point of the legacy APK
-			externalNativeBuild {
-				cmake {
-					arguments.addAll(listOf(
-						"-DANDROID=true",
-						"-DANDROID_PLATFORM=android-21",
-						"-DANDROID_TOOLCHAIN=clang",
-						"-DANDROID_CPP_FEATURES=",
-						"-DANDROID_STL=c++_shared",
-						"-DANDROID_LEGACY=TRUE"
-					))
-				}
-			}
 			ndk {
 				abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a"))
 				// debugSymbolLevel = "FULL"
@@ -256,19 +217,6 @@ android {
 			applicationId = "org.ppsspp.ppssppvr"
 			dimension = "variant"
 			targetSdk = 29  // To avoid scoped storage, which doesn't work properly on Oculus
-			externalNativeBuild {
-				cmake {
-					arguments.addAll(listOf(
-						"-DANDROID=true",
-						"-DANDROID_PLATFORM=android-21",
-						"-DANDROID_TOOLCHAIN=clang",
-						"-DANDROID_CPP_FEATURES=",
-						"-DANDROID_STL=c++_shared",
-						"-DOPENXR=TRUE",
-						"-DANDROID_LEGACY=TRUE"
-					))
-				}
-			}
 			ndk {
 				abiFilters.addAll(listOf("arm64-v8a"))
 			}

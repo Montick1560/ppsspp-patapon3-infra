@@ -177,6 +177,7 @@ static int desiredBackbufferSizeY;
 
 // Cache the class loader so we can use it from native threads. Required for TextAndroid.
 extern JavaVM *gJvm;
+jclass montickActivityClass = nullptr;
 
 static jobject gClassLoader;
 static jmethodID gFindClassMethod;
@@ -298,6 +299,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *pjvm, void *reserved) {
 	auto env = getEnv();
 	// Method IDs stay valid for as long as the class is loaded, which is the life of the process.
 	jclass activityClass = env->FindClass("org/ppsspp/ppsspp/PpssppActivity");
+	montickActivityClass = (jclass)env->NewGlobalRef(activityClass);
 	jclass classClass = env->GetObjectClass(activityClass);
 	jclass classLoaderClass = env->FindClass("java/lang/ClassLoader");
 	jmethodID getClassLoaderMethod = env->GetMethodID(classClass, "getClassLoader", "()Ljava/lang/ClassLoader;");
@@ -645,6 +647,8 @@ static std::string QueryConfig(std::string_view query) {
 		return g_Config.GetDisplayLayoutConfig(DeviceOrientation::Portrait).bImmersiveMode ? "1" : "0";
 	} else if (query == "immersiveModeLandscape") {
 		return g_Config.GetDisplayLayoutConfig(DeviceOrientation::Landscape).bImmersiveMode ? "1" : "0";
+	} else if (query == "montickUpdates") {
+		return g_Config.bCheckForNewVersion ? "1" : "0";
 	} else if (query == "sustainedPerformanceMode") {
 		return g_Config.bSustainedPerformanceMode ? "1" : "0";
 	} else if (query == "audioMixWithOthers") {

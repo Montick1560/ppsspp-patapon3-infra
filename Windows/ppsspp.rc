@@ -121,15 +121,15 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "Comments", "PPSSPP PSP emulator"
-            VALUE "CompanyName", "Henrik Rydgård"
-            VALUE "FileDescription", "PPSSPP"
+            VALUE "Comments", "Independent build based on PPSSPP v2.0"
+            VALUE "CompanyName", "Montick (unofficial build)"
+            VALUE "FileDescription", "PPSSPP 2.0 - Montick Infra (unofficial)"
             VALUE "FileVersion", PPSSPP_WIN_VERSION_STRING
             VALUE "InternalName", "PPSSPPEmu"
             VALUE "LegalCopyright", "Copyright © 2006-2021 by Henrik Rydgård"
             VALUE "LegalTrademarks", "All product names are trademarks of their respective owners."
-            VALUE "OriginalFilename", "PPSSPP.exe"
-            VALUE "ProductName", "PPSSPP"
+            VALUE "OriginalFilename", "PPSSPPWindows64.exe"
+            VALUE "ProductName", "PPSSPP - Montick Infra"
             VALUE "ProductVersion", PPSSPP_WIN_VERSION_STRING
         END
     END

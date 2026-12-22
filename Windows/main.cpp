@@ -1289,6 +1289,28 @@ int WINAPI WinMain(HINSTANCE _hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLin
 
 	NativeInit((int)args.size(), args.data(), cmdLineOptions, "", "", nullptr);
 
+#ifdef _WIN64
+	// The portable build uses PPSSPP's own per-installation settings.
+	// The HLE adapter delegates to stock functions outside DxD.
+	if (!getenv("MONTICK_INFRA") && File::Exists(File::GetExeDirectory() / "MontickInfra.dll")) {
+		const Path identity = g_Config.memStickDirectory / "PSP" / "SYSTEM" / "montick.id";
+		if (!getenv("PSPRECOMP_INFRA_SERVER"))
+			_putenv_s("PSPRECOMP_INFRA_SERVER", "wss://online.montick.app/infra");
+		_putenv_s("PSPRECOMP_ONLINE_IDENT_FILE", identity.c_str());
+		_putenv_s("PSPRECOMP_P3_EIGHT", "0");
+		_putenv_s("PSPRECOMP_INFRA_DIRECT", "0");
+		_putenv_s("MONTICK_MAC", g_Config.sMACAddress.c_str());
+		_putenv_s("MONTICK_INFRA", "1");
+		if (g_Config.bCheckForNewVersion && wideArgs.size() == 1) {
+			const Path updater = File::GetExeDirectory() / "MontickUpdate.exe";
+			if (File::Exists(updater)) {
+				const std::wstring pid = std::to_wstring(GetCurrentProcessId());
+				ShellExecuteW(nullptr, L"open", updater.ToWString().c_str(), pid.c_str(), nullptr, SW_SHOWNORMAL);
+			}
+		}
+	}
+#endif
+
 	// Report previous graphics init error to the user.
 	if (g_Config.sFailedGPUBackends.find("ALL") != std::string::npos) {
 		auto err = GetI18NCategory(I18NCat::ERRORS);
