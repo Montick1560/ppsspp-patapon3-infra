@@ -1514,7 +1514,12 @@ static constexpr ConfigSetting networkSettings[] = {
 	ConfigSetting("AdhocServerListUrl", SETTING(g_Config, sAdhocServerListUrl), Config::ADHOC_SERVER_LIST_URL, CfgFlag::DEFAULT),  // URL for the server list. Can be set to a local path too.
 	ConfigSetting("EnableNetworkChat", SETTING(g_Config, bEnableNetworkChat), false, CfgFlag::PER_GAME)
 		.Label(I18NCat::NETWORKING, "Enable network chat"),
+#if PPSSPP_PLATFORM(ANDROID)
+	// Own key: older configs saved the bottom left default, which covers the analog stick.
+	ConfigSetting("ChatButtonPositionTouch", SETTING(g_Config, iChatButtonPosition), (int)ScreenEdgePosition::TOP_LEFT, CfgFlag::PER_GAME)
+#else
 	ConfigSetting("ChatButtonPosition", SETTING(g_Config, iChatButtonPosition), (int)ScreenEdgePosition::BOTTOM_LEFT, CfgFlag::PER_GAME)
+#endif
 		.Label(I18NCat::NETWORKING, "Chat Button Position").Choices(chatButtonPositionNames),
 	ConfigSetting("ChatScreenPosition", SETTING(g_Config, iChatScreenPosition), (int)ScreenEdgePosition::BOTTOM_LEFT, CfgFlag::PER_GAME)
 		.Label(I18NCat::NETWORKING, "Chat Screen Position").Choices(chatScreenPositionNames),
