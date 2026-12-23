@@ -192,7 +192,7 @@ android {
 			applicationId = "app.montick.ppsspp20"
 			dimension = "variant"
 			ndk {
-				abiFilters.addAll(listOf("arm64-v8a"))
+				abiFilters.add(providers.gradleProperty("MONTICK_ABI").getOrElse("arm64-v8a"))
 				// debugSymbolLevel = "FULL"  // These don't actually help much in the Google Play crash report. We do still have symbols locally.
 			}
 		}

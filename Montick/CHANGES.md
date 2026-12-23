@@ -1,6 +1,6 @@
 # 2026-12-22 - Montick Infra r7 local build
 
-Add Global and Sala to the existing network chat UI on Windows x64 and Android arm64. A separate chat session receives history and live messages. Room drafts are bound to the selected membership. On Android the chat button starts at the top left, clear of the analog stick. Keep the existing Ad Hoc implementation outside an active Montick session.
+Add Global and Sala to the existing network chat UI on Windows x64 and Android arm64. A separate chat session receives history and live messages. Room drafts are bound to the selected membership. On Android the chat button starts at the top left, clear of the analog stick. A 32-bit ARM package can be built with -Abi armeabi-v7a. It does not check for updates, since the channel only carries arm64. Keep the existing Ad Hoc implementation outside an active Montick session.
 
 # 2026-12-22 - Infra search crash on Nintendo Switch
 

@@ -71,6 +71,8 @@ final class MontickUpdate {
     }
 
     static void check(PpssppActivity activity) {
+        // The update channel only carries the arm64 package.
+        if (!android.os.Process.is64Bit()) return;
         if (!checked.compareAndSet(false,true)) return;
         new Thread(() -> {
             try {
