@@ -119,7 +119,7 @@ android {
 		if (gitVersionName != "unknown") {
 			println("INFO: Overriding Android Version Name, Code: $gitVersionName $gitVersionCode")
 			val revision = file("../Montick/update/revision.txt").readText().trim().toInt()
-			versionName = "2.0 Montick r$revision"
+			versionName = "2.0.2 Montick r$revision"
 			versionCode = 200000000 + revision
 			buildConfigField("int", "MONTICK_REVISION", revision.toString())
 			val modulus = file("../Montick/update/modulus.txt").readText().trim()

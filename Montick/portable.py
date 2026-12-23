@@ -20,7 +20,7 @@ InfrastructureAutoDNS = False
 Language = 3
 """)
     z.writestr("LEEME.txt", """PPSSPP 2.0 · Montick Infra para Windows x64
-Edición independiente de Montick basada en PPSSPP v2.0.
+Edición independiente de Montick basada en PPSSPP v2.0.2.
 El equipo oficial de PPSSPP no publica ni mantiene esta edición.
 
 1. Extrae el ZIP completo en una carpeta propia con permiso de escritura.
