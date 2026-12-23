@@ -122,10 +122,9 @@ public:
     void post(std::function<void()> fn) {
         {
             std::lock_guard<std::mutex> lock(mu_);
-            if (!started_) {
-                started_ = true;
-                std::thread([this] { run(); }).detach();
-            }
+            // This worker lives for the process. libnx cannot detach pthreads.
+            if (!thread_.joinable())
+                thread_ = std::thread([this] { run(); });
             q_.push_back(std::move(fn));
         }
         cv_.notify_one();
@@ -147,7 +146,7 @@ private:
     std::mutex mu_;
     std::condition_variable cv_;
     std::deque<std::function<void()>> q_;
-    bool started_ = false;
+    std::thread thread_;
 };
 
 Worker& worker() {
