@@ -1,3 +1,7 @@
+# 2026-12-22 - Infra search crash on Nintendo Switch
+
+Montick updated Montick/client/runtime/src/net/np2_structs.cpp, Montick/client/runtime/src/hle/psp_hle_np_matching2.cpp and Core/MemMap.cpp, and added Montick/tests/worlds.cpp. Patapon 3 indexes the world list by search purpose and by VS, eight entries in total, and the client returned one. The lookup gave a null pointer that Windows and Android skip and the Switch did not, which closed the emulator at the level question. The Switch build now also maps the null page and keeps the matching worker attached, since libnx cannot detach threads.
+
 # 2026-12-20 - Montick Infra r5
 
 Montick released the restart fix through the Windows and Android update channel. The revision advances from 4 to 5 even for installations of the interim hotfix. Windows users should keep the emulator and updater together. Android uses the same application ID and signing certificate.

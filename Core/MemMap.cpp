@@ -499,6 +499,10 @@ static bool IsPlausibleMemorySize(u32 size) {
 }
 
 bool Init(MemMapSetupFlags flags) {
+#if PPSSPP_PLATFORM(SWITCH)
+	// No fault handler here to skip bad accesses (bIgnoreBadMemAccess): let null reads see zeroes instead.
+	flags = MemMapSetupFlags::AllocNullPage;
+#endif
 	_dbg_assert_msg_(g_MemorySize <= MAX_MMAP_SIZE * 3, "ACK - too much memory for three mmap views.");
 	for (size_t i = 0; i < ARRAY_SIZE(views); i++) {
 		if (views[i].flags & MV_IS_PRIMARY_RAM)
@@ -524,6 +528,10 @@ bool Init(MemMapSetupFlags flags) {
 		blockShadow = nullptr;
 		return false;
 	}
+
+	// The arena may come from a used heap block.
+	if (m_pNullPage)
+		memset(m_pNullPage, 0, 0x00010000);
 
 	INFO_LOG(Log::MemMap, "Memory system initialized. Base at %p (RAM at @ %p, uncached @ %p)",
 		base, m_pPhysicalRAM, m_pUncachedRAM);
