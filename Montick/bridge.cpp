@@ -75,6 +75,8 @@ void updateStatus(const uint8_t *ram) {
 }
 }
 
+#include "chat.inl"
+
 API void MontickProfile(const char *name, const char *identity, const char *server, int incognito) {
 	// The MinGW DLL can have a different CRT environment from the MSVC host.
 #ifdef _WIN32
@@ -104,6 +106,8 @@ API void Start(uint32_t bytes, uint32_t base, const uint8_t *mac) {
 	psp_hle_register_np();
 	psp_hle_register_np_matching2();
 	psp_hle_register_inet();
+	std::lock_guard<std::mutex> guard(chatMutex);
+	chatReady = true;
 }
 API int Invoke(const char *name, uint32_t nid, uint8_t *ram, uint32_t *regs) {
 	auto it = imports.find(name);
@@ -139,6 +143,7 @@ API uint32_t Poll(uint8_t *ram, uint32_t *args) {
 
 void montick_drain_matching();
 API void MontickReset() {
+	ResetChat();
 	montick_drain_matching();
 	recomp_context ctx{};
 	imports.at("sceNetInetTerm")(nullptr, &ctx);

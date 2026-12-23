@@ -13,16 +13,52 @@
 #include "Common/File/FileUtil.h"  // For the localtime_r shim on Windows.
 #include "Common/Data/Encoding/Utf8.h"
 #include "Common/System/Request.h"
+#include "Common/System/OSD.h"
 #include "Core/Config.h"
 #include "Core/System.h"
 #include "Core/HLE/proAdhoc.h"
 #include "UI/ChatScreen.h"
 #include "UI/PopupScreens.h"
+#include "Montick/chat.h"
+
+static bool SubmitChat(int room, std::string_view text, Montick::ChatFn api) {
+	if (api != Montick::chatAPI.load())
+		return false;
+	if (api) {
+		int state[3]{};
+		api(room, std::string(text).c_str(), nullptr, nullptr, state);
+		return state[0] > 0;
+	} else {
+		sendChat(text);
+		return true;
+	}
+}
+
+int ChatMenu::MessageCount() {
+	if (auto api = Montick::chatAPI.load()) {
+		int state[3]{};
+		api(0, nullptr, nullptr, nullptr, state);
+		return state[1];
+	}
+	return GetChatMessageCount();
+}
 
 void ChatMenu::CreateContents(UI::ViewGroup *parent) {
 	using namespace UI;
 	auto n = GetI18NCategory(I18NCat::NETWORKING);
 	LinearLayout *outer = new LinearLayout(ORIENT_VERTICAL, new LinearLayoutParams(FILL_PARENT, 400));
+	channels_ = outer->Add(new LinearLayout(ORIENT_HORIZONTAL, new LayoutParams(FILL_PARENT, WRAP_CONTENT)));
+	globalButton_ = channels_->Add(new Button("Global", new LinearLayoutParams(1.0)));
+	roomButton_ = channels_->Add(new Button("Sala", new LinearLayoutParams(1.0)));
+	globalButton_->OnClick.Add([this](UI::EventParams &) {
+		room_ = false;
+		UpdateChat();
+	});
+	roomButton_->OnClick.Add([this](UI::EventParams &) {
+		room_ = true;
+		UpdateChat();
+	});
+	channels_->SetVisibility(V_GONE);
 	scroll_ = outer->Add(new ScrollView(ORIENT_VERTICAL, new LinearLayoutParams(FILL_PARENT, FILL_PARENT, 1.0)));
 	LinearLayout *bottom = outer->Add(new LinearLayout(ORIENT_HORIZONTAL, new LayoutParams(FILL_PARENT, WRAP_CONTENT)));
 
@@ -34,6 +70,11 @@ void ChatMenu::CreateContents(UI::ViewGroup *parent) {
 		// We have direct keyboard input.
 		chatEdit_ = bottom->Add(new TextEdit("", n->T("Chat message"), n->T("Chat Here"), new LinearLayoutParams(1.0, Gravity::G_VCENTER)));
 		chatEdit_->SetPadding(Margins(12, 16));
+		chatEdit_->OnTextChange.Add([this](UI::EventParams &) {
+			if (!drafting_)
+				draftDestination_ = Destination();
+			drafting_ = !chatEdit_->GetText().empty();
+		});
 		Choice *send = bottom->Add(new Choice(ImageID("I_SEND"), new LinearLayoutParams(WRAP_CONTENT, WRAP_CONTENT)));
 		send->OnClick.Handle(this, &ChatMenu::OnSubmitMessage);
 		send->SetImageScale(0.8f);
@@ -50,8 +91,8 @@ void ChatMenu::CreateContents(UI::ViewGroup *parent) {
 		for (int i = 0; i < 5; i++) {
 			std::string name = std::to_string(i + 1);
 			Button *qc = quickChat->Add(new Button(name, new LinearLayoutParams(1.0)));
-			qc->OnClick.Add([i](UI::EventParams &e) {
-				sendChat(g_Config.sQuickChat[i]);
+			qc->OnClick.Add([this, i](UI::EventParams &e) {
+				SubmitChat(Destination(), g_Config.sQuickChat[i], Montick::chatAPI.load());
 			});
 		}
 		quickChat->SetRoundCorners();
@@ -107,14 +148,22 @@ void ChatMenu::CreateSubviews(const Bounds &screenBounds) {
 		CreateContents(box_);
 	}
 
-	UpdateChat();
+	chatChangeID_ = -1;
 }
 
 void ChatMenu::OnSubmitMessage(UI::EventParams &e) {
 	std::string chat = chatEdit_->GetText();
-	chatEdit_->SetText("");
+	int dest = drafting_ ? draftDestination_ : Destination();
+	if (dest != Destination()) {
+		g_OSD.Show(OSDType::MESSAGE_INFO, "Channel changed. Check the destination and send again.", 3.0f);
+		draftDestination_ = Destination();
+		return;
+	}
+	if (SubmitChat(dest, chat, Montick::chatAPI.load())) {
+		chatEdit_->SetText("");
+		drafting_ = false;
+	}
 	chatEdit_->SetFocus(UI::FocusFlags::CAUSE_FORCED);
-	sendChat(chat);
 }
 
 void ChatMenu::OnAskForChatMessage(UI::EventParams &e) {
@@ -123,8 +172,8 @@ void ChatMenu::OnAskForChatMessage(UI::EventParams &e) {
 	using namespace UI;
 
 	if (System_GetPropertyBool(SYSPROP_HAS_TEXT_INPUT_DIALOG)) {
-		System_InputBoxGetString(token_, n->T("Chat"), "", false, [](std::string_view value, int) {
-			sendChat(value);
+		System_InputBoxGetString(token_, n->T("Chat"), "", false, [room = Destination(), api = Montick::chatAPI.load()](std::string_view value, int) {
+			SubmitChat(room, value, api);
 		});
 	} else {
 		// We need to pop up a UI inputbox.
@@ -133,8 +182,8 @@ void ChatMenu::OnAskForChatMessage(UI::EventParams &e) {
 		if (System_GetPropertyBool(SYSPROP_KEYBOARD_IS_SOFT)) {
 			popupScreen->SetAlignTop(true);
 		}
-		popupScreen->OnChange.Add([=](UI::EventParams &e) {
-			sendChat(messageTemp_);
+		popupScreen->OnChange.Add([this, room = Destination(), api = Montick::chatAPI.load()](UI::EventParams &e) {
+			SubmitChat(room, messageTemp_, api);
 		});
 		popupScreen->SetPopupOrigin(chatButton_);
 		screenManager_->push(popupScreen);
@@ -145,7 +194,23 @@ void ChatMenu::UpdateChat() {
 	using namespace UI;
 	if (chatVert_ != nullptr) {
 		chatVert_->Clear(); //read Access violation is proadhoc.cpp use NULL_->Clear() pointer?
-		std::vector<ChatLogEntry> chatLog = getChatLog();
+		std::vector<ChatLogEntry> chatLog;
+		auto api = Montick::chatAPI.load();
+		infra_ = api != nullptr;
+		channels_->SetVisibility(infra_ ? V_VISIBLE : V_GONE);
+		if (api) {
+			int state[3]{};
+			api(room_, nullptr, [](void *context, const char *text, int64_t timestamp) {
+				static_cast<std::vector<ChatLogEntry> *>(context)->push_back({text, (time_t)timestamp});
+			}, &chatLog, state);
+			roomToken_ = state[2];
+			chatChangeID_ = state[0];
+			globalButton_->SetEnabled(room_);
+			roomButton_->SetEnabled(!room_ && state[2]);
+		} else {
+			chatLog = getChatLog();
+			chatChangeID_ = GetChatChangeID();
+		}
 		for (const auto &entry : chatLog) {
 			const std::string &i = entry.text;
 			uint32_t namecolor = 0x29B6F6;
@@ -200,8 +265,11 @@ void ChatMenu::Update() {
 		scroll_->ScrollToBottom();
 	}
 
-	if (chatChangeID_ != GetChatChangeID()) {
-		chatChangeID_ = GetChatChangeID();
+	auto api = Montick::chatAPI.load();
+	int state[3]{};
+	if (api)
+		api(room_, nullptr, nullptr, nullptr, state);
+	if (GetVisibility() == UI::V_VISIBLE && (infra_ != (api != nullptr) || chatChangeID_ != (api ? state[0] : GetChatChangeID()))) {
 		UpdateChat();
 	}
 
@@ -210,8 +278,8 @@ void ChatMenu::Update() {
 	// Could remove the fullscreen check here, it works now.
 	auto n = GetI18NCategory(I18NCat::NETWORKING);
 	if (promptInput_ && g_Config.bBypassOSKWithKeyboard && !g_Config.bFullScreen) {
-		System_InputBoxGetString(token_, n->T("Chat"), n->T("Chat Here"), false, [](std::string_view value, int) {
-			sendChat(value);
+		System_InputBoxGetString(token_, n->T("Chat"), n->T("Chat Here"), false, [room = Destination(), api = Montick::chatAPI.load()](std::string_view value, int) {
+			SubmitChat(room, value, api);
 		});
 		promptInput_ = false;
 	}

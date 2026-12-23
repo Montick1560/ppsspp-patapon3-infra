@@ -13,6 +13,7 @@ public:
 	bool SubviewFocused(UI::View *view) override;
 
 	void Close();
+	static int MessageCount();
 
 	bool Contains(float x, float y) const {
 		if (box_)
@@ -35,6 +36,15 @@ private:
 	UI::LinearLayout *box_ = nullptr;
 	ScreenManager *screenManager_;
 
+	UI::LinearLayout *channels_ = nullptr;
+	UI::Button *globalButton_ = nullptr;
+	UI::Button *roomButton_ = nullptr;
+	int Destination() const { return room_ ? (roomToken_ ? roomToken_ : -1) : 0; }
+	int roomToken_ = 0;
+	int draftDestination_ = 0;
+	bool drafting_ = false;
+	bool room_ = false;
+	bool infra_ = false;
 	int chatChangeID_ = 0;
 	bool toBottom_ = true;
 	bool promptInput_ = false;

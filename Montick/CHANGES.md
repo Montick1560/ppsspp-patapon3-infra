@@ -1,3 +1,7 @@
+# 2026-12-22 - Montick Infra r7 local build
+
+Add Global and Sala to the existing network chat UI on Windows x64 and Android arm64. A separate chat session receives history and live messages. Room drafts are bound to the selected membership. Keep the existing Ad Hoc implementation outside an active Montick session.
+
 # 2026-12-22 - Infra search crash on Nintendo Switch
 
 Montick updated Montick/client/runtime/src/net/np2_structs.cpp, Montick/client/runtime/src/hle/psp_hle_np_matching2.cpp and Core/MemMap.cpp, and added Montick/tests/worlds.cpp. Patapon 3 indexes the world list by search purpose and by VS, eight entries in total, and the client returned one. The lookup gave a null pointer that Windows and Android skip and the Switch did not, which closed the emulator at the level question. The Switch build now also maps the null page and keeps the matching worker attached, since libnx cannot detach threads.

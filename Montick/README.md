@@ -1,10 +1,16 @@
-# Montick Infra r5
+# Montick Infra r7
 
-Independent PPSSPP 2.0 client for Windows x64 and Android arm64, modified 2026-12-20. See [changes](CHANGES.md). Based on https://github.com/hrydgard/ppsspp at 30ac244e064748164c2ea4a135a597761aa1ab63. The client subset under client/ is from runtime 32f6f9f65e7f3cc92cd6f0e182033688cd7a4f46. See [GPL v2 and notices](../LICENSE.TXT), [runtime license](client/LICENSE) and the individual third-party notices. Retain these notices on redistribution.
+Independent PPSSPP 2.0 client for Windows x64 and Android arm64, modified 2026-12-22. See [changes](CHANGES.md). Based on https://github.com/hrydgard/ppsspp at 30ac244e064748164c2ea4a135a597761aa1ab63. The client subset under client/ is from runtime 32f6f9f65e7f3cc92cd6f0e182033688cd7a4f46. See [GPL v2 and notices](../LICENSE.TXT), [runtime license](client/LICENSE) and the individual third-party notices. Retain these notices on redistribution.
 
 The HLE adapter sends room operations to the Montick service. It stages callbacks for the emulated CPU. The network username identifies the player. The public lobby may display class, level, mission and VS status. The VS privacy option requests hiding class and level from the listing. The server still receives them. With the Windows and Android restart fix, restarting the game ends the previous session and clears pending callbacks. On earlier builds, close PPSSPP between sessions. Avoid loading save states online.
 
 The updater reads a signed revision and two package digests. The included modulus is public verification data. No server, signing credentials, user data or game files are required to build. Independent builds should use their own app ID, update channel and verification data or disable updates to avoid replacing local modifications. A locally signed APK cannot update a differently signed install.
+
+## Infrastructure chat
+
+Enable Network chat in Networking > Chat and open the chat button after starting infrastructure in Patapon 3. The Windows portable profile enables the button by default. The first open connects to the same server under the game profile. Global is public. Sala becomes available when the server sees a room membership. Chat stays connected until game shutdown. The server accepts up to 120 characters per message. Review the destination again after switching rooms.
+
+From the Windows build directory containing Lab/MontickInfra.dll, run python -B Montick/tests/chat.py PATH_TO_INFRA_SERVER_PY with the native server module. The test uses loopback port 9998 and a temporary profile.
 
 ## Build from the repository root on Windows
 

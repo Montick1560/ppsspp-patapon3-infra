@@ -15,7 +15,7 @@ def readelf(*args):
 if "AArch64" not in readelf("-h"):
     raise SystemExit("Incorrect ABI")
 symbols = sp.check_output([llvm/"bin/llvm-nm.exe", "--defined-only", lib], text=True)
-for name in ["MontickProfile", "MontickStart", "MontickInvoke", "MontickPoll", "JNI_OnLoad"]:
+for name in ["MontickProfile", "MontickStart", "MontickInvoke", "MontickPoll", "MontickChat", "JNI_OnLoad"]:
     if not re.search(r" [Tt] " + name + r"$", symbols, re.M):
         raise SystemExit("Missing native function: " + name)
 if b"tlsBridge" not in lib.read_bytes():

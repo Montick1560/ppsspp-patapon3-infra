@@ -1698,10 +1698,10 @@ void EmuScreen::update() {
 
 	if (chatButton_ && chatMenu_) {
 		if (chatMenu_->GetVisibility() != V_GONE) {
-			chatMessages_ = GetChatMessageCount();
+			chatMessages_ = ChatMenu::MessageCount();
 			newChatMessages_ = 0;
 		} else {
-			int diff = GetChatMessageCount() - chatMessages_;
+			int diff = ChatMenu::MessageCount() - chatMessages_;
 			// Cap the count at 50.
 			newChatMessages_ = diff > 50 ? 50 : diff;
 		}

@@ -14,6 +14,7 @@ with ZipFile(sys.argv[1], "x", ZIP_DEFLATED) as z:
 MontickCheckForUpdates = True
 [Network]
 EnableWlan = True
+EnableNetworkChat = True
 InfrastructureAutoDNS = False
 [SystemParam]
 Language = 3
@@ -26,6 +27,8 @@ El equipo oficial de PPSSPP no publica ni mantiene esta edición.
 2. Abre PPSSPPWindows64.exe. En Juego en red > Infrastructure, elige un usuario
    de 3 a 16 caracteres (letras A-Z, números, guion o guion bajo). Es tu ID online.
 3. Carga tu copia de Patapon 3 DxD 1.1.5b. En la Heropuerta elige Infraestructura. El servidor de Montick ya está configurado.
+
+4. Abre el chat tras entrar en Infraestructura. Global es público. Sala requiere una sala activa.
 
 Las salas públicas pueden mostrar tu ID, clase, nivel, misión y actividad.
 Activa «Ocultar héroe en VS» antes de iniciar el juego para ocultar clase y nivel

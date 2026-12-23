@@ -2,7 +2,9 @@ extern u32_le __CreateHLELoop(u32_le *, const char *, const char *, const char *
 #include "Core/HLE/sceNp2.h"
 #include "Core/HLE/sceKernelMemory.h"
 #include "Core/ELF/ParamSFO.h"
+#include "chat.h"
 #ifdef MONTICK_ANDROID
+extern "C" void MontickChat(int, const char *, Montick::LineFn, void *, int *);
 extern "C" void MontickProfile(const char *, const char *, const char *, int);
 extern "C" void MontickReset();
 extern "C" void MontickStart(u32, u32, const u8 *);
@@ -19,6 +21,7 @@ using InitFn = void (*)(u32, u32, const u8 *);
 using InvokeFn = int (*)(const char *, u32, u8 *, u32 *);
 using PollFn = u32 (*)(u8 *, u32 *);
 using ProfileFn = void (*)(const char *, const char *, const char *, int);
+static ChatFn chatFn;
 static ProfileFn profile;
 static InitFn start;
 static InvokeFn invoke;
@@ -32,6 +35,7 @@ static bool Load() {
 	if (!getenv("MONTICK_INFRA") || strcmp(getenv("MONTICK_INFRA"), "1") != 0 || !getenv("PSPRECOMP_INFRA_SERVER"))
 		return false;
 #ifdef MONTICK_ANDROID
+	chatFn = MontickChat;
 	profile = MontickProfile;
 	start = MontickStart;
 	resetSession = MontickReset;
@@ -42,6 +46,7 @@ static bool Load() {
 								 LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
 	if (!lib)
 		return false;
+	chatFn = (ChatFn)GetProcAddress(lib, "MontickChat");
 	profile = (ProfileFn)GetProcAddress(lib, "MontickProfile");
 	resetSession = (void (*)())GetProcAddress(lib, "MontickReset");
 	start = (InitFn)GetProcAddress(lib, "Start");
@@ -124,6 +129,7 @@ static void Dispatch(MIPSState *mips) {
 		start(Memory::g_MemorySize, base, mac);
 
 		active = true;
+		chatAPI = chatFn;
 	}
 	// Start once the game has created the request. Running it synchronously
 	// races the request ID that DxD stores after returning from this syscall.
@@ -182,6 +188,7 @@ static void Install(HLEModule &m) {
 	}
 }
 static void Shutdown() {
+	chatAPI = nullptr;
 	// Older client DLLs cannot drain their workers safely across boots.
 	if (active) {
 		if (resetSession)

@@ -98,7 +98,7 @@ final class MontickUpdate {
 
     static String describe(long bytes, long total) {
         if (total <= 0) return String.format(Locale.getDefault(), "%.1f MB descargados", bytes / 1e6);
-        return String.format(Locale.getDefault(), "%d%%    ·    %.1f de %.1f MB",
+        return String.format(Locale.getDefault(), "%d%%    Â·    %.1f de %.1f MB",
             Math.min(100, bytes * 100 / total), bytes / 1e6, total / 1e6);
     }
 
@@ -119,7 +119,7 @@ final class MontickUpdate {
             body.setPadding(pad, pad / 2, pad, pad / 2);
             detail = new TextView(activity);
             detail.setTextSize(16);
-            detail.setText("Conectando con el servidor…");
+            detail.setText("Conectando con el servidorâ€¦");
             detail.setPadding(0, 0, 0, pad / 2);
             body.addView(detail);
             bar = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
@@ -165,8 +165,8 @@ final class MontickUpdate {
                 if (cancelled.get()) throw new InterruptedIOException();
                 activity.runOnUiThread(() -> {
                     if (visible()) {
-                        dialog.setTitle("Verificando actualización");
-                        detail.setText("Comprobando la descarga…");
+                        dialog.setTitle("Verificando actualizaciÃ³n");
+                        detail.setText("Comprobando la descargaâ€¦");
                         bar.setIndeterminate(true);
                     }
                 });
@@ -182,8 +182,8 @@ final class MontickUpdate {
                     dialog.dismiss();
                     new AlertDialog.Builder(activity)
                         .setTitle("Montick Infra r" + release[1] + " listo")
-                        .setMessage("Descarga verificada. Guarda tu partida antes de continuar. Android te pedirá confirmar la instalación.")
-                        .setNegativeButton("Más tarde", (d, which) -> apk.delete())
+                        .setMessage("Descarga verificada. Guarda tu partida antes de continuar. Android te pedirÃ¡ confirmar la instalaciÃ³n.")
+                        .setNegativeButton("MÃ¡s tarde", (d, which) -> apk.delete())
                         .setOnCancelListener(d -> apk.delete())
                         .setPositiveButton("Instalar", (d, which) -> {
                             try { activity.startActivity(install); }
@@ -197,8 +197,8 @@ final class MontickUpdate {
                     dialog.dismiss();
                     new AlertDialog.Builder(activity)
                         .setTitle("No se pudo actualizar")
-                        .setMessage(ex instanceof SignatureException ? "La descarga no superó la verificación." :
-                            "Revisa tu conexión y el espacio disponible.")
+                        .setMessage(ex instanceof SignatureException ? "La descarga no superÃ³ la verificaciÃ³n." :
+                            "Revisa tu conexiÃ³n y el espacio disponible.")
                         .setNegativeButton("Cerrar", null)
                         .setPositiveButton("Reintentar", (d, which) -> new Download(activity, release).start())
                         .show();
