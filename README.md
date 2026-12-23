@@ -1,19 +1,20 @@
 # PPSSPP - Montick Infra (unofficial)
 
-The master branch integrates the r5 client with newer upstream changes. For the exact PPSSPP 2.0 release sources, check out the corresponding tag.
+The master branch holds the r7 client on PPSSPP 2.0.2. For the exact sources of a release, check out the corresponding tag.
 
 This fork adds Patapon 3 infrastructure multiplayer to PPSSPP 2.0. It is independent of the [PPSSPP project](https://github.com/hrydgard/ppsspp).
 
 Start with the [build instructions](Montick/README.md) and [license notices](LICENSE.TXT). Clone with submodules to get the pinned dependencies.
 
 ~~~sh
-git clone --branch r5 --recurse-submodules https://github.com/Montick1560/ppsspp-patapon3-infra.git
+git clone --branch r7 --recurse-submodules https://github.com/Montick1560/ppsspp-patapon3-infra.git
 ~~~
 
 ## Client source by release
 
 | Tag | Build |
 | --- | --- |
+| [r7](https://github.com/Montick1560/ppsspp-patapon3-infra/tree/r7) | Windows x64, Android arm64 and 32-bit Android on PPSSPP 2.0.2, with the Global and Sala chat. The updater carries Windows and arm64. |
 | [r5](https://github.com/Montick1560/ppsspp-patapon3-infra/tree/r5) | Windows x64 and Android arm64 with the restart fix through the updater and direct downloads. |
 | [r4-restart](https://github.com/Montick1560/ppsspp-patapon3-infra/tree/r4-restart) | Earlier Windows and Android hotfix offered as a direct download with revision 4. |
 | [r4](https://github.com/Montick1560/ppsspp-patapon3-infra/tree/r4) | Windows and Android update channel with download progress. |
