@@ -92,13 +92,18 @@ uint32_t write_server_info(GuestBuf& b, uint16_t server_id, uint8_t status) {
 
 uint32_t write_world_list(GuestBuf& b, uint32_t world_id, uint32_t rooms, uint32_t members) {
     W w{b};
-    const uint32_t d = b.alloc(8), world = b.alloc(64);
+    // The game indexes this list by search purpose (0-6) and VS (7) without a null check.
+    constexpr uint32_t kWorlds = 8;
+    const uint32_t d = b.alloc(8), world = b.alloc(64 * kWorlds);
     if (!d || !world) return 0;
-    w.u32(world + 4, world_id);
+    for (uint32_t i = 0; i < kWorlds; i++) {
+        w.u32(world + i * 64, i + 1 < kWorlds ? world + (i + 1) * 64 : 0);
+        w.u32(world + i * 64 + 4, world_id);
+    }
     w.u32(world + 0x14, rooms);
     w.u32(world + 0x18, members);
     w.u32(d, world);
-    w.u32(d + 4, 1);
+    w.u32(d + 4, kWorlds);
     return d;
 }
 
