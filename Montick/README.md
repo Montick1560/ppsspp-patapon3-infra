@@ -1,6 +1,6 @@
-# Montick Infra r7
+# Montick Infra r8
 
-Independent PPSSPP 2.0 client for Windows x64 and Android arm64, modified 2026-12-22. See [changes](CHANGES.md). Based on https://github.com/hrydgard/ppsspp at 30ac244e064748164c2ea4a135a597761aa1ab63. The client subset under client/ is from runtime 32f6f9f65e7f3cc92cd6f0e182033688cd7a4f46. See [GPL v2 and notices](../LICENSE.TXT), [runtime license](client/LICENSE) and the individual third-party notices. Retain these notices on redistribution.
+Independent PPSSPP 2.0 client for Windows x64, Linux x64 and Android, modified 2026-12-24. See [changes](CHANGES.md). Based on https://github.com/hrydgard/ppsspp at 6b88fce24 (v2.0.2 plus eleven commits). The client subset under client/ is from runtime 32f6f9f65e7f3cc92cd6f0e182033688cd7a4f46. See [GPL v2 and notices](../LICENSE.TXT), [runtime license](client/LICENSE) and the individual third-party notices. Retain these notices on redistribution.
 
 The HLE adapter sends room operations to the Montick service. It stages callbacks for the emulated CPU. The network username identifies the player. The public lobby may display class, level, mission and VS status. The VS privacy option requests hiding class and level from the listing. The server still receives them. With the Windows and Android restart fix, restarting the game ends the previous session and clears pending callbacks. On earlier builds, close PPSSPP between sessions. Avoid loading save states online.
 
@@ -23,11 +23,22 @@ Copy-Item Montick/win-version.h.in Windows/win-version.h
 python Montick/setup.py $rt
 python Montick/build.py $rt
 pwsh -File Montick/update/build.ps1
+$env:_CL_ = "/experimental:deterministic /pathmap:$PWD=."   # no local folder names in the program
 & 'C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/amd64/MSBuild.exe' Windows/PPSSPP.sln /t:PPSSPPWindows /p:Configuration=Release /p:Platform=x64 /m:3
 python Montick/portable.py PPSSPP-Montick-x64.zip
 ~~~
 
 Extract the complete ZIP into a writable directory. Keep the DLL and updater beside PPSSPPWindows64.exe.
+
+## Linux
+
+Use clang, CMake, Ninja, Python 3, the SDL 3.4 source and the development headers of OpenSSL 3, libcurl, X11, Wayland, OpenGL, udev, ALSA and PulseAudio.
+
+~~~sh
+bash Montick/linux.sh /path/to/SDL
+~~~
+
+Output is Lab/linux/PPSSPP-Montick-Infra-R8-Linux-x64.tar.gz. It needs a Linux at least as new as the one that built it.
 
 ## Android
 

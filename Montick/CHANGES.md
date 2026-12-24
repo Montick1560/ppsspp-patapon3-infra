@@ -1,3 +1,15 @@
+# 2026-12-24 - Montick Infra r8
+
+Merge the eleven commits of PPSSPP's master after v2.0.2, up to 6b88fce24: crash fixes for save data lists, game loading and Android audio, a God of War: Ghost of Sparta setting and the Dutch translation. Add a Linux x64 package with the network client linked in, as on Android (MONTICK_LINKED replaces MONTICK_ANDROID). It keeps its settings and saves in the memstick folder beside the program and has no updater, so the update option is hidden there. Its interface text comes from the font atlas (NO_SDL_TTF). Rename libkirk's AES functions that share a name with OpenSSL's. The PS4 package comes from the same sources plus the scripts in the source archive's ps4 folder.
+
+- CMakeLists.txt
+- Core/Config.cpp
+- Core/HLE/HLE.cpp
+- Montick/CMakeLists.txt, bridge.cpp, infra.inl, linux.sh, portable_linux.py
+- SDL/SDLMain.cpp
+- UI/Settings/GeneralPage.cpp
+- ext/libkirk/AES.h
+
 # 2026-12-22 - Montick Infra r7 local build
 
 Add Global and Sala to the existing network chat UI on Windows x64 and Android arm64. A separate chat session receives history and live messages. Room drafts are bound to the selected membership. On Android the chat button starts at the top left, clear of the analog stick. A 32-bit ARM package can be built with -Abi armeabi-v7a. It does not check for updates, since the channel only carries arm64. Keep the existing Ad Hoc implementation outside an active Montick session.
