@@ -2294,7 +2294,25 @@ int main(int argc, char *argv[]) {
 
 	// After NativeInit, code should no longer look at cmdLineOptions, they should have been translated
 	// into g_Config settings. This is because NativeInit may modify g_Config settings based on the command line options.
+#if PPSSPP_PLATFORM(LINUX) && defined(MONTICK_LINKED)
+	// The portable package keeps settings and saves beside the program, apart from a stock PPSSPP.
+	const Path portable = File::GetExeDirectory() / "memstick";
+	if (!cmdLineOptions.memStick.has_value() && File::IsDirectory(portable))
+		cmdLineOptions.memStick = portable.ToString();
+#endif
 	NativeInit(argc, (const char **)argv, cmdLineOptions, path, external_dir, nullptr);
+
+#if PPSSPP_PLATFORM(LINUX) && defined(MONTICK_LINKED)
+	if (!getenv("MONTICK_INFRA")) {
+		const Path identity = g_Config.memStickDirectory / "PSP" / "SYSTEM" / "montick.id";
+		setenv("PSPRECOMP_INFRA_SERVER", "wss://online.montick.app/infra", 0);
+		setenv("PSPRECOMP_ONLINE_IDENT_FILE", identity.c_str(), 1);
+		setenv("PSPRECOMP_P3_EIGHT", "0", 1);
+		setenv("PSPRECOMP_INFRA_DIRECT", "0", 1);
+		setenv("MONTICK_MAC", g_Config.sMACAddress.c_str(), 1);
+		setenv("MONTICK_INFRA", "1", 1);
+	}
+#endif
 
 	// Use the setting from the config when initing the window.
 	if (g_Config.bFullScreen) {

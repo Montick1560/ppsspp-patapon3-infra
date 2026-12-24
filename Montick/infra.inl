@@ -3,7 +3,7 @@ extern u32_le __CreateHLELoop(u32_le *, const char *, const char *, const char *
 #include "Core/HLE/sceKernelMemory.h"
 #include "Core/ELF/ParamSFO.h"
 #include "chat.h"
-#ifdef MONTICK_ANDROID
+#ifdef MONTICK_LINKED
 extern "C" void MontickChat(int, const char *, Montick::LineFn, void *, int *);
 extern "C" void MontickProfile(const char *, const char *, const char *, int);
 extern "C" void MontickReset();
@@ -34,7 +34,7 @@ static std::map<const HLEFunction *, HLEFunc> originals;
 static bool Load() {
 	if (!getenv("MONTICK_INFRA") || strcmp(getenv("MONTICK_INFRA"), "1") != 0 || !getenv("PSPRECOMP_INFRA_SERVER"))
 		return false;
-#ifdef MONTICK_ANDROID
+#ifdef MONTICK_LINKED
 	chatFn = MontickChat;
 	profile = MontickProfile;
 	start = MontickStart;

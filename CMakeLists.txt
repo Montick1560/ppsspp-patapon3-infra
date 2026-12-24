@@ -11,6 +11,11 @@ endif()
 
 enable_language(ASM)
 
+# Montick: no names of local folders inside the published programs.
+if(NOT MSVC)
+	add_compile_options(-ffile-prefix-map=${CMAKE_SOURCE_DIR}=.)
+endif()
+
 add_compile_definitions(__STDC_CONSTANT_MACROS)
 
 # Include AppleClang and Clang.
@@ -400,8 +405,8 @@ elseif(NOT LIBRETRO AND NOT IOS AND NOT HEADLESS_CROSS AND NOT ANDROID)
 endif()
 
 # The Switch has no SDL3_ttf, and the UI falls back to the font atlas without it. The Mac draws text with
-# Cocoa (TextDrawerCocoa) and doesn't need it.
-if(SDL_LIB_TARGET AND NOT USE_LIBNX AND NOT MACOSX)
+# Cocoa (TextDrawerCocoa) and doesn't need it. NO_SDL_TTF: the font atlas on purpose.
+if(SDL_LIB_TARGET AND NOT USE_LIBNX AND NOT MACOSX AND NOT NO_SDL_TTF)
 	find_package(SDL3_ttf QUIET)
 	if(NOT SDL3_ttf_FOUND)
 		if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND (EXISTS "/usr/bin/apt" OR EXISTS "/usr/bin/apt-get" OR EXISTS "/etc/debian_version"))
@@ -1165,13 +1170,21 @@ endif()
 add_subdirectory(GPU)
 add_subdirectory(Core)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT LIBRETRO)
+	# Montick Infra, linked in as on Android. Montick/linux.sh stages Lab/obj first.
+	set(MONTICK_RUNTIME ${CMAKE_SOURCE_DIR}/Montick/client/runtime)
+	add_subdirectory(Montick)
+	target_compile_definitions(Core PUBLIC MONTICK_LINKED)
+	target_link_libraries(Core montick)
+endif()
+
 if(ANDROID AND NOT LIBRETRO)
 	add_subdirectory(ext/oboe-build)
 	add_library(ppsspp_jni SHARED ${AndroidJniSource})
 	target_link_libraries(ppsspp_jni Core log EGL oboe)
 	if(MONTICK_RUNTIME)
 		add_subdirectory(Montick)
-		target_compile_definitions(Core PRIVATE MONTICK_ANDROID)
+		target_compile_definitions(Core PRIVATE MONTICK_LINKED)
 		target_link_libraries(ppsspp_jni montick)
 	endif()
 	if(TARGET ppsspp_ui)

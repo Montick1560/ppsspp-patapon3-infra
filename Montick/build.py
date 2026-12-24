@@ -12,7 +12,7 @@ files += [p3/(s+'.cpp') for s in ('p3_presence','p3_presence_text','p3_achieveme
 def compile_one(f):
     obj=out/(f.stem+'.o')
     c=f.suffix=='.c'
-    sp.run(['clang' if c else 'clang++','-std=c11' if c else '-std=c++17','-O2','-DNOMINMAX','-D_WIN32_WINNT=0x0A00','-Ishim','-I'+str(p3),'-I'+str(rt/'include'),'-I'+str(rt/'third_party/nlohmann'),'-I'+str(rt/'third_party/monocypher'),'-c',f,'-o',obj],check=True)
+    sp.run(['clang' if c else 'clang++','-std=c11' if c else '-std=c++17','-O2',f'-ffile-prefix-map={rt.parents[2]}=.','-DNOMINMAX','-D_WIN32_WINNT=0x0A00','-Ishim','-I'+str(p3),'-I'+str(rt/'include'),'-I'+str(rt/'third_party/nlohmann'),'-I'+str(rt/'third_party/monocypher'),'-c',f,'-o',obj],check=True)
     return obj
 with cf.ThreadPoolExecutor(3) as pool:
     objects=list(pool.map(compile_one,files[::-1]))

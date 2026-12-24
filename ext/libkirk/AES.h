@@ -41,6 +41,10 @@ int	rijndael_set_key_enc_only(rijndael_ctx *, const u8 *, int);
 void rijndael_decrypt(rijndael_ctx *, const u8 *, u8 *);
 void rijndael_encrypt(rijndael_ctx *, const u8 *, u8 *);
 
+#define AES_encrypt kirk_AES_encrypt
+#define AES_decrypt kirk_AES_decrypt
+#define AES_cbc_encrypt kirk_AES_cbc_encrypt
+
 int AES_set_key(AES_ctx *ctx, const u8 *key, int bits);
 void AES_encrypt(AES_ctx *ctx, const u8 *src, u8 *dst);
 void AES_decrypt(AES_ctx *ctx, const u8 *src, u8 *dst);

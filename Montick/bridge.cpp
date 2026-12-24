@@ -36,7 +36,7 @@ void guest_callbacks_post(uint8_t *, GuestCall call) {
 	}
 	queue.push(call);
 }
-#ifdef __ANDROID__
+#ifndef _WIN32
 #define API extern "C"
 #define Start MontickStart
 #define Invoke MontickInvoke

@@ -297,7 +297,9 @@ void BuildGeneralSettings(SettingsPage *page, SystemPageState *state) {
 
 	page->Header();
 
+#if defined(_WIN64) || PPSSPP_PLATFORM(ANDROID)  // the other builds have no updater
 	page->Setting(&g_Config.bCheckForNewVersion);
+#endif
 	page->Choice("Restore Default Settings").OnClick([host, state](UI::EventParams &e) {
 		OnRestoreDefaultSettings(host, state);
 	});
